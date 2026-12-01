@@ -3,6 +3,8 @@
 #define POSICIO_HPP
 
 #include <string>
+#include <ostream>
+#include <stdexcept>
 using namespace std;
 
 class Posicio

@@ -14,6 +14,8 @@
 #include "../Graphic Lib/libreria.h"
 #include "../Graphic Lib/NFont/NFont.h"
 #include <conio.h>      /* getch */ 
+#include <direct.h>     /* _chdir */
+#define CHECKERS_CHDIR _chdir
 
 #elif __APPLE__
 //Llibreria grafica
@@ -23,11 +25,14 @@
 #pragma clang diagnostic ignored "-Wdocumentation"
 #include <SDL2/SDL.h>
 #pragma clang diagnostic pop
+#include <unistd.h>     /* chdir */
+#define CHECKERS_CHDIR chdir
 
 #endif
 
 #include "./joc.hpp"
 #include "./info_joc.hpp"
+#include <fstream>
 
 
 int main(int argc, const char* argv[])
@@ -35,6 +40,21 @@ int main(int argc, const char* argv[])
     //Instruccions necesaries per poder incloure la llibreria i que trobi el main
     SDL_SetMainReady();
     SDL_Init(SDL_INIT_VIDEO);
+
+    // Si al costat de l'executable hi ha la carpeta data/ (build amb CMake), treballem des d'alla.
+    // Aixi el joc troba els recursos tant si s'executa des de VS Code, Visual Studio,
+    // la terminal o amb doble clic. Si no hi es, es mante el directori de treball actual.
+    char* basePath = SDL_GetBasePath();
+    if (basePath != nullptr)
+    {
+        ifstream prova(string(basePath) + "data/GUI/tauler.png");
+        if (prova.good())
+        {
+            prova.close();
+            CHECKERS_CHDIR(basePath);
+        }
+        SDL_free(basePath);
+    }
 
     //Inicialitza un objecte de la classe Screen que s'utilitza per gestionar la finestra grafica
     Screen pantalla(TAMANY_PANTALLA_X, TAMANY_PANTALLA_Y);
@@ -68,7 +88,8 @@ int main(int argc, const char* argv[])
     cout << "[DEBUG] MODE: " << modeString << endl;
     cout << "[DEBUG] FitxerMov: " << nomFitxerMoviments << endl;
     // PAS 1. INICIALITZEM EL JOC
-    joc.inicialitza(mode, "..\\taulerInicial.txt", nomFitxerMoviments);
+    // Ruta relativa al directori de treball ("1. Resources"), on hi ha data/
+    joc.inicialitza(mode, "data/Games/tauler_inicial.txt", nomFitxerMoviments);
     bool final = false;
 
     do

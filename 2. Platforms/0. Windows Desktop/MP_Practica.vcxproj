@@ -9,14 +9,6 @@
       <Configuration>Release</Configuration>
       <Platform>Win32</Platform>
     </ProjectConfiguration>
-    <ProjectConfiguration Include="Debug|x64">
-      <Configuration>Debug</Configuration>
-      <Platform>x64</Platform>
-    </ProjectConfiguration>
-    <ProjectConfiguration Include="Release|x64">
-      <Configuration>Release</Configuration>
-      <Platform>x64</Platform>
-    </ProjectConfiguration>
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>15.0</VCProjectVersion>
@@ -29,26 +21,13 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
     <UseDebugLibraries>true</UseDebugLibraries>
-    <PlatformToolset>v143</PlatformToolset>
+    <PlatformToolset>v145</PlatformToolset>
     <CharacterSet>MultiByte</CharacterSet>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
     <UseDebugLibraries>false</UseDebugLibraries>
-    <PlatformToolset>v143</PlatformToolset>
-    <WholeProgramOptimization>true</WholeProgramOptimization>
-    <CharacterSet>MultiByte</CharacterSet>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
-    <ConfigurationType>Application</ConfigurationType>
-    <UseDebugLibraries>true</UseDebugLibraries>
-    <PlatformToolset>v143</PlatformToolset>
-    <CharacterSet>MultiByte</CharacterSet>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
-    <ConfigurationType>Application</ConfigurationType>
-    <UseDebugLibraries>false</UseDebugLibraries>
-    <PlatformToolset>v143</PlatformToolset>
+    <PlatformToolset>v145</PlatformToolset>
     <WholeProgramOptimization>true</WholeProgramOptimization>
     <CharacterSet>MultiByte</CharacterSet>
   </PropertyGroup>
@@ -63,33 +42,22 @@
   <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
-  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
-    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
-  </ImportGroup>
-  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
-    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
-  </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <OutDir>$(SolutionDir)\Program\</OutDir>
     <IncludePath>$(SolutionDir)\extlibs\SDL\include;$(SolutionDir)\extlibs\libpng;$(SolutionDir)\extlibs\SDL_ttf\include;$(IncludePath)</IncludePath>
     <LibraryPath>$(SolutionDir)\extlibs;$(LibraryPath)</LibraryPath>
-    <IntDir>$(ProjectDir)\..\..\1. Resources\</IntDir>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <OutDir>$(SolutionDir)\Program\</OutDir>
     <IncludePath>$(SolutionDir)\extlibs\SDL\include;$(SolutionDir)\extlibs\libpng;$(SolutionDir)\extlibs\SDL_ttf\include;$(IncludePath)</IncludePath>
     <LibraryPath>$(SolutionDir)\extlibs;$(LibraryPath)</LibraryPath>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
-    <OutDir>$(SolutionDir)\Program\</OutDir>
-    <IncludePath>$(SolutionDir)\extlibs\SDL\include;$(SolutionDir)\extlibs\SDL_image\include;$(SolutionDir)\extlibs\SDL_ttf\include;$(SolutionDir)\extlibs\libpng;$(IncludePath)</IncludePath>
-    <LibraryPath>$(SolutionDir)\extlibs;$(LibraryPath)</LibraryPath>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
-    <OutDir>$(SolutionDir)\Program\</OutDir>
-    <IncludePath>$(SolutionDir)\extlibs\SDL\include;$(SolutionDir)\extlibs\SDL_image\include;$(SolutionDir)\extlibs\SDL_ttf\include;$(SolutionDir)\extlibs\libpng;$(IncludePath)</IncludePath>
-    <LibraryPath>$(SolutionDir)\extlibs;$(LibraryPath)</LibraryPath>
+  <!-- Rutes comunes: objectes fora del repo i directori de treball = carpeta amb data/ -->
+  <PropertyGroup Label="CheckersPaths">
+    <IntDir>$(ProjectDir)obj\$(Configuration)\</IntDir>
+    <LocalDebuggerWorkingDirectory>$(ProjectDir)..\..\1. Resources\</LocalDebuggerWorkingDirectory>
+    <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
@@ -101,18 +69,6 @@
     </ClCompile>
     <Link>
       <AdditionalDependencies>libpng16.lib;SDL2.lib;SDL2_image.lib;SDL2_ttf.lib;%(AdditionalDependencies)</AdditionalDependencies>
-    </Link>
-  </ItemDefinitionGroup>
-  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
-    <ClCompile>
-      <WarningLevel>Level3</WarningLevel>
-      <Optimization>Disabled</Optimization>
-      <SDLCheck>true</SDLCheck>
-      <ConformanceMode>true</ConformanceMode>
-      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-    </ClCompile>
-    <Link>
-      <AdditionalDependencies>SDL2.lib;SDL2_image.lib;SDL2_ttf.lib;libpng16.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
@@ -129,22 +85,6 @@
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
       <AdditionalDependencies>libpng16.lib;SDL2.lib;SDL2_image.lib;SDL2_ttf.lib;%(AdditionalDependencies)</AdditionalDependencies>
-    </Link>
-  </ItemDefinitionGroup>
-  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
-    <ClCompile>
-      <WarningLevel>Level3</WarningLevel>
-      <Optimization>MaxSpeed</Optimization>
-      <FunctionLevelLinking>true</FunctionLevelLinking>
-      <IntrinsicFunctions>true</IntrinsicFunctions>
-      <SDLCheck>true</SDLCheck>
-      <ConformanceMode>true</ConformanceMode>
-      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-    </ClCompile>
-    <Link>
-      <EnableCOMDATFolding>true</EnableCOMDATFolding>
-      <OptimizeReferences>true</OptimizeReferences>
-      <AdditionalDependencies>SDL2.lib;SDL2_image.lib;SDL2main.lib;SDL2test.lib;SDL2_ttf.lib;libpng16.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
@@ -192,6 +132,17 @@
     <ClInclude Include="..\..\0. C++ Code\Logic Game\posicio.hpp" />
     <ClInclude Include="..\..\0. C++ Code\Logic Game\tauler.hpp" />
   </ItemGroup>
+  <!-- Comprova abans de compilar que hi ha totes les dependencies (veure check_setup.ps1) -->
+  <Target Name="CheckersCheckDeps" BeforeTargets="PrepareForBuild">
+    <Error Condition="'$(Platform)' != 'Win32'" Text="Checkers nomes es pot compilar en x86 (Win32): les llibreries SDL2/libpng de extlibs son de 32 bits. Tria la plataforma x86 a Visual Studio." />
+    <ItemGroup>
+      <CheckersRequired Include="$(ProjectDir)extlibs\SDL2.lib;$(ProjectDir)extlibs\SDL2_image.lib;$(ProjectDir)extlibs\SDL2_ttf.lib;$(ProjectDir)extlibs\libpng16.lib" />
+      <CheckersRequired Include="$(ProjectDir)extlibs\SDL\include\SDL.h;$(ProjectDir)extlibs\SDL_ttf\include\SDL_ttf.h;$(ProjectDir)extlibs\libpng\png.h" />
+      <CheckersRequired Include="$(ProjectDir)Program\SDL2.dll;$(ProjectDir)Program\SDL2_image.dll;$(ProjectDir)Program\SDL2_ttf.dll;$(ProjectDir)Program\libpng16.dll;$(ProjectDir)Program\zlib1.dll;$(ProjectDir)Program\libfreetype-6.dll" />
+      <CheckersRequired Include="$(ProjectDir)..\..\1. Resources\data\Games\tauler_inicial.txt;$(ProjectDir)..\..\1. Resources\data\Fonts\FreeSans.ttf;$(ProjectDir)..\..\1. Resources\data\GUI\tauler.png" />
+    </ItemGroup>
+    <Error Condition="!Exists('%(CheckersRequired.Identity)')" Text="Falta el fitxer de dependencia: %(CheckersRequired.Identity). Torna a fer git pull o executa check_setup.ps1 a l'arrel del repositori." />
+  </Target>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>

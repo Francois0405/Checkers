@@ -1,0 +1,13 @@
+{
+  "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
+  "name": "checkers",
+  "version-string": "1.0",
+  "description": "Joc de dames en C++ amb SDL2 (nomes s'utilitza amb els presets *-vcpkg-*)",
+  "dependencies": [
+    "sdl2",
+    "sdl2-image",
+    "sdl2-ttf",
+    "libpng"
+  ],
+  "builtin-baseline": "ed403b337098c6dab8fbdf4dfdba9ec89612eb27"
+}

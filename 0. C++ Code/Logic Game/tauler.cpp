@@ -245,9 +245,9 @@ void Tauler::getCapturesDama(const Fitxa& fitxa, const Moviment& movActual, vect
         f += df;
         c += dc;
 
-        while (esDinsTauler(f - 1, c))
+        while (esDinsTauler(f, c))
         {
-            const Fitxa& actual = m_tauler[f - 1][c];
+            const Fitxa& actual = m_tauler[f][c];
 
             if (actual.getTipus() == TIPUS_EMPTY)
             {
@@ -270,7 +270,7 @@ void Tauler::getCapturesDama(const Fitxa& fitxa, const Moviment& movActual, vect
                 if (!trobatEnemic)
                 {
                     trobatEnemic = true;
-                    filaEnemic = f - 1;
+                    filaEnemic = f;
                     colEnemic = c;
 
                     f += df;
@@ -317,7 +317,7 @@ void Tauler::getCapturesDisponibles(const Fitxa& fitxa, const Moviment& movActua
 
     for (int i = 0; i < 2; ++i)
     {
-        int fila1 = pos.getFila() - 1 + dirs[i][0]; // fila enemigo
+        int fila1 = pos.getFila() + dirs[i][0];     // fila enemigo
         int col1 = pos.getColumna() + dirs[i][1];   // col enemigo
 
         int fila2 = fila1 + dirs[i][0];
@@ -331,7 +331,7 @@ void Tauler::getCapturesDisponibles(const Fitxa& fitxa, const Moviment& movActua
             if (enemic.getTipus() != TIPUS_EMPTY && enemic.getColor() != fitxa.getColor() && desti.getTipus() == TIPUS_EMPTY)
             {
                 Moviment nouMov = movActual;
-                nouMov.afegeixPosicio(Posicio(fila2, col2)); // Recorda que fila comenca en 1
+                nouMov.afegeixPosicio(Posicio(fila2, col2));
                 nouMov.setEsMovimentDeCaptura(true);
                 pendents.push_back(nouMov);
 
@@ -444,15 +444,23 @@ bool Tauler::mouFitxa(const Posicio& origen, const Posicio& desti)
                     {
                         for (int i = 1; i < mov.getNumPosicions(); ++i)
                         {
-                            int f1 = mov.getPosicio(i - 1).getFila() - 1;
+                            int f1 = mov.getPosicio(i - 1).getFila();
                             int c1 = mov.getPosicio(i - 1).getColumna();
-                            int f2 = mov.getPosicio(i).getFila() - 1;
+                            int f2 = mov.getPosicio(i).getFila();
                             int c2 = mov.getPosicio(i).getColumna();
 
-                            int filaCap = (f1 + f2) / 2;
-                            int colCap = (c1 + c2) / 2;
-
-                            m_tauler[filaCap][colCap] = Fitxa(TIPUS_EMPTY, COLOR_BLANC, Posicio(filaCap, colCap));
+                            // Recorre la diagonal entre els dos salts i elimina la fitxa enemiga
+                            // (serveix tant per a salts curts com per a salts llargs de dama)
+                            int df = (f2 > f1) ? 1 : -1;
+                            int dc = (c2 > c1) ? 1 : -1;
+                            for (int f = f1 + df, c = c1 + dc; f != f2 && c != c2; f += df, c += dc)
+                            {
+                                if (m_tauler[f][c].getTipus() != TIPUS_EMPTY &&
+                                    m_tauler[f][c].getColor() != fitxaOrig.getColor())
+                                {
+                                    m_tauler[f][c] = Fitxa(TIPUS_EMPTY, COLOR_BLANC, Posicio(f, c));
+                                }
+                            }
                         }
                     }
 
@@ -590,7 +598,7 @@ string Tauler::toString() const
 {
     string taulerString;
     int fila = 8;
-    for (int i = N_FILES - 1; i >= 0; i--) // Files (numeros)
+    for (int i = 0; i < N_FILES; i++) // Fila 0 = fila 8 del tauler (a dalt)
     {
         taulerString += to_string(fila);
         taulerString += ": ";
@@ -628,7 +636,7 @@ void Tauler::visualitza() const
 
 const Fitxa& Tauler::getFitxa(const Posicio& pos) const
 {
-    int fila = pos.getFila() - 1;
+    int fila = pos.getFila();
     int col = pos.getColumna();
     return m_tauler[fila][col];
 }
@@ -659,7 +667,7 @@ bool Tauler::hiHaCapturaGlobal(ColorFitxa color)
 bool Tauler::esMovimentDeCaptura(const Posicio& origen, const Posicio& desti) const
 {
     bool esMovCaptura = false;
-    int fila = origen.getFila() - 1;
+    int fila = origen.getFila();
     int col = origen.getColumna();
 
     if (esDinsTauler(fila, col))

@@ -168,9 +168,9 @@ bool Joc::actualitza(int mousePosX, int mousePosY, bool mouseStatus)
 		int col = (mousePosX - (POS_X_TAULER + CASELLA_INICIAL_X)) / AMPLADA_CASELLA;
 		int filaPantalla = (mousePosY - (POS_Y_TAULER + CASELLA_INICIAL_Y)) / ALCADA_CASELLA;
 		
-		int filaLogica = 7 - filaPantalla;
-		
-		Posicio posicioClicada(filaLogica + 1, col);
+		int filaLogica = filaPantalla; // fila 0 = part superior (fila 8 del tauler)
+
+		Posicio posicioClicada(filaLogica, col);
 
 		const Fitxa& fitxaClicada = m_tauler.getFitxa(posicioClicada);
 
@@ -190,8 +190,8 @@ bool Joc::actualitza(int mousePosX, int mousePosY, bool mouseStatus)
 
 		else if (m_fitxaSeleccionada)
 		{
-			Posicio origen(m_filaSeleccionada + 1, m_colSeleccionada);
-			Posicio desti(filaLogica + 1, col);
+			Posicio origen(m_filaSeleccionada, m_colSeleccionada);
+			Posicio desti(filaLogica, col);
 
 			bool hiHaCaptura = m_tauler.hiHaCapturaGlobal(m_tornActual);
 
@@ -226,7 +226,7 @@ bool Joc::actualitza(int mousePosX, int mousePosY, bool mouseStatus)
 	// està dins del límits del tauler. Dibuixa la fitxa a la casella on està el ratolí
 	if (m_fitxaSeleccionada)
 	{
-		Posicio posActual(m_filaSeleccionada + 1, m_colSeleccionada);
+		Posicio posActual(m_filaSeleccionada, m_colSeleccionada);
 		const Fitxa& fitxa = m_tauler.getFitxa(posActual);
 
 		// Si la ficha ya no existe (ha sido comida), cancelar selección
@@ -267,7 +267,7 @@ bool Joc::actualitza(int mousePosX, int mousePosY, bool mouseStatus)
 
 					for (int j = 0; j < mov.getNumPosicions(); j++)
 					{
-						mov.getPosicio(j).posicioToString(strPos);
+						strPos = mov.getPosicio(j).toString();
 						cout << strPos << ", ";
 					}
 				}
@@ -279,7 +279,7 @@ bool Joc::actualitza(int mousePosX, int mousePosY, bool mouseStatus)
 			{		
 				Posicio desti = fitxa.getMovimentValid(i).getPosicioFinal();
 				int x = POS_X_TAULER + CASELLA_INICIAL_X + desti.getColumna() * AMPLADA_CASELLA;
-				int y = POS_Y_TAULER + CASELLA_INICIAL_Y + (desti.getFila() - 1) * ALCADA_CASELLA;
+				int y = POS_Y_TAULER + CASELLA_INICIAL_Y + desti.getFila() * ALCADA_CASELLA;
 				GraphicManager::getInstance()->drawSprite(GRAFIC_POSICIO_VALIDA, x, y);
 			}
 		}

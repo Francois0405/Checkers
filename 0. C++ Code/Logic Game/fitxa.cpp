@@ -198,7 +198,7 @@ void Fitxa::visualitza() const
 	if (m_tipus != TIPUS_EMPTY)
 	{
 		int col = m_posicio.getColumna();
-		int fila = 7 - (m_posicio.getFila() - 1);
+		int fila = m_posicio.getFila(); // fila 0 = part superior de la pantalla
 
 		int posX = POS_X_TAULER + CASELLA_INICIAL_X + (col * AMPLADA_CASELLA);
 		int posY = POS_Y_TAULER + CASELLA_INICIAL_Y + (fila * ALCADA_CASELLA);
@@ -228,8 +228,7 @@ void Fitxa::printMovimentsValids() const
 		cout << "No hi ha moviments valids per a la fitxa " << getLletra() << endl;
 		return;
 	}
-	string posStr;
-	m_posicio.posicioToString(posStr);
+	string posStr = m_posicio.toString();
 	cout << "[DEBUG] Mov valids (" << posStr << "): " << endl;
 	cout << "[";
 	for (int i = 0; i < m_movimentsValids.size(); ++i)

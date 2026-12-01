@@ -66,7 +66,12 @@ THE SOFTWARE.
 
 struct FC_Font;
 
-typedef struct _TTF_Font TTF_Font;
+// TTF_Font: s'agafa de la capcalera real de SDL_ttf (les versions noves canvien el nom de l'struct)
+#if defined(WIN32) || defined(_WIN32) || defined(__WIN32__) || defined(__NT__) || defined  (_WIN64)
+#include <SDL_ttf.h>
+#elif __APPLE__
+#include "SDL2_ttf/SDL_ttf.h"
+#endif
 
 // Differences between SDL_Renderer and SDL_gpu
 #ifdef NFONT_USE_SDL_GPU

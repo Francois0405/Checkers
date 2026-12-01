@@ -1,0 +1,78 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": { "major": 3, "minor": 21, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "windows-base",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "installDir": "${sourceDir}/build/install/${presetName}",
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "cl.exe",
+        "CMAKE_CXX_COMPILER": "cl.exe"
+      },
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" }
+    },
+    {
+      "name": "bundled-base",
+      "hidden": true,
+      "inherits": "windows-base",
+      "architecture": { "value": "x86", "strategy": "external" },
+      "toolset": { "value": "host=x64", "strategy": "external" },
+      "cacheVariables": {
+        "CHECKERS_DEPS": "bundled"
+      }
+    },
+    {
+      "name": "x86-debug",
+      "displayName": "x86 Debug (llibreries del repo)",
+      "description": "Recomanat: no cal descarregar res.",
+      "inherits": "bundled-base",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" }
+    },
+    {
+      "name": "x86-release",
+      "displayName": "x86 Release (llibreries del repo)",
+      "inherits": "bundled-base",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+    },
+    {
+      "name": "vcpkg-base",
+      "hidden": true,
+      "inherits": "windows-base",
+      "toolchainFile": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
+      "architecture": { "value": "x64", "strategy": "external" },
+      "toolset": { "value": "host=x64", "strategy": "external" },
+      "cacheVariables": {
+        "CHECKERS_DEPS": "vcpkg",
+        "VCPKG_TARGET_TRIPLET": "x64-windows"
+      }
+    },
+    {
+      "name": "x64-vcpkg-debug",
+      "displayName": "x64 Debug (vcpkg)",
+      "description": "vcpkg descarrega i compila SDL2/libpng la primera vegada (uns minuts). Necessita VCPKG_ROOT.",
+      "inherits": "vcpkg-base",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" }
+    },
+    {
+      "name": "x64-vcpkg-release",
+      "displayName": "x64 Release (vcpkg)",
+      "inherits": "vcpkg-base",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+    }
+  ],
+  "buildPresets": [
+    { "name": "x86-debug", "configurePreset": "x86-debug" },
+    { "name": "x86-release", "configurePreset": "x86-release" },
+    { "name": "x64-vcpkg-debug", "configurePreset": "x64-vcpkg-debug" },
+    { "name": "x64-vcpkg-release", "configurePreset": "x64-vcpkg-release" }
+  ],
+  "testPresets": [
+    { "name": "x86-debug", "configurePreset": "x86-debug", "output": { "outputOnFailure": true } },
+    { "name": "x86-release", "configurePreset": "x86-release", "output": { "outputOnFailure": true } },
+    { "name": "x64-vcpkg-debug", "configurePreset": "x64-vcpkg-debug", "output": { "outputOnFailure": true } },
+    { "name": "x64-vcpkg-release", "configurePreset": "x64-vcpkg-release", "output": { "outputOnFailure": true } }
+  ]
+}

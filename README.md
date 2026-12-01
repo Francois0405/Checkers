@@ -42,21 +42,29 @@ The following items should not be advertised as finished features yet:
 
 ## Build setup
 
-The repository includes a Visual Studio solution and project:
+The project builds with **CMake** (3.21+) and runs from **Visual Studio Code**, **Visual Studio 2026** (File > Open > Folder) or a terminal. Requirements: Windows and Visual Studio 2026 (or Build Tools) with the *Desktop development with C++* workload, which already includes CMake, Ninja and vcpkg.
 
-```text
-2. Platforms/0. Windows Desktop/MP_Practica.sln
-2. Platforms/0. Windows Desktop/MP_Practica.vcxproj
+| Preset | Platform | Dependencies |
+| --- | --- | --- |
+| `x86-debug` / `x86-release` | Win32 | SDL2, SDL2_image, SDL2_ttf and libpng bundled in `2. Platforms/0. Windows Desktop/extlibs/` (nothing to download) |
+| `x64-vcpkg-debug` / `x64-vcpkg-release` | x64 | downloaded and built by vcpkg from `vcpkg.json` (the first build takes a few minutes; needs `VCPKG_ROOT`, which `build.ps1` and the Visual Studio developer shell set) |
+
+**Terminal** (loads the Visual Studio environment automatically):
+
+```powershell
+.\build.ps1 -Run                      # x86-debug: build and play
+.\build.ps1 -Test                     # build and run the unit tests (ctest)
+.\build.ps1 -Preset x64-vcpkg-debug   # x64 build with vcpkg
+.\check_setup.ps1                     # diagnose missing tools or files
 ```
 
-The project file targets the Visual Studio `v143` toolset and defines Win32 and x64 Debug/Release configurations. It links against SDL2, SDL2_image, SDL2_ttf and libpng; the corresponding bundled dependencies are under `2. Platforms/0. Windows Desktop/extlibs/`.
+**Visual Studio Code**: install the recommended extensions (CMake Tools and C/C++), open the folder, pick the `x86-debug` preset, press `Ctrl+Shift+B` to build and `F5` to debug. The game reads the menu choice from the terminal, so the debug console is the integrated terminal.
 
-1. Open `MP_Practica.sln` in Visual Studio with the Desktop development with C++ workload installed.
-2. Select a configuration such as **Debug | x64**.
-3. Build the `Checkers` project.
-4. Run with the working directory configured so the relative `data/...` paths used by `GraphicManager` resolve to the assets in `1. Resources/data/`.
+**Visual Studio**: *File > Open > Folder*, choose a preset in the toolbar and run `Checkers.exe`.
 
-The repository has not been rebuilt as part of this README review. The runtime working directory and copied SDL runtime libraries should be checked on a clean machine before publishing release instructions.
+The build copies `data/` and the SDL DLLs next to `Checkers.exe` (`build/<preset>/bin/`), and the game switches to that folder on start, so it runs from any working directory.
+
+The legacy Visual Studio solution (`2. Platforms/0. Windows Desktop/MP_Practica.sln`, x86 only) is still kept for the course delivery and builds from the same sources.
 
 ## Repository layout
 
@@ -67,7 +75,9 @@ The repository has not been rebuilt as part of this README review. The runtime w
 1. Resources/
   data/             Board, piece, GUI and font assets
 2. Platforms/
-  0. Windows Desktop/ Visual Studio solution, project and bundled libraries
+  0. Windows Desktop/ Legacy Visual Studio solution and bundled x86 libraries
+tests/                Unit tests (ctest)
+CMakeLists.txt, CMakePresets.json, vcpkg.json, build.ps1, check_setup.ps1
 ```
 
 ## Suggested screenshots

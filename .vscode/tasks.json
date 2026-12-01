@@ -1,0 +1,22 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "CMake: build",
+      "type": "cmake",
+      "command": "build",
+      "targets": [ "all" ],
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": [ "$msCompile" ],
+      "detail": "Compila el preset actiu (Ctrl+Shift+B)"
+    },
+    {
+      "label": "CMake: tests",
+      "type": "cmake",
+      "command": "test",
+      "group": "test",
+      "problemMatcher": [],
+      "detail": "Executa els tests amb ctest"
+    }
+  ]
+}

@@ -1,5 +1,6 @@
-#include "CuaMoviments.h"
+#include "cuaMoviments.h"
 #include <iostream>
+#include <stdexcept>
 
 using namespace std;
 
