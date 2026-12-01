@@ -1,16 +1,86 @@
-----------------------
-Joc de Dames
-----------------------
-Metodologia de la Programació - 431
+# Checkers — C++ Board Game
 
-Grup 6:
-    François Liraud Mathieu - 1749915 (Francois0405)
-    Jennifer Denisse Martínez - 1750028 
+A university C++ project that models and renders an 8×8 checkers board. The code separates board state, pieces, positions and moves, while a small SDL-based graphics layer handles the interactive window.
 
-----------------------
-TESTS
-----------------------
+> **Project status:** playable two-player functionality is present in the source, but this repository is still a coursework prototype. The computer-opponent and replay options shown in the menu are not complete, and end-of-game detection is unfinished. The build and runtime setup should be revalidated before presenting this as a finished game.
 
-Correcte:
-    llegeixTauler()
-    
+## What is implemented
+
+- An 8×8 board initialized from a text-based board description.
+- Two-player, turn-based interaction using mouse selection and movement.
+- Separate models for the board, pieces, positions and move sequences.
+- Normal pieces that move diagonally forward, and crowned pieces with diagonal movement across unobstructed squares.
+- Move generation, capture-sequence exploration and promotion when a piece reaches the opposite edge.
+- Visual feedback for the currently selected piece and its generated destination squares.
+- A text/terminal entry point alongside the graphical entry point.
+
+The rules are implemented as a project-specific draughts variant. Full compliance with a named international ruleset has not been verified. In particular, the menu describes a maximum-capture rule, but the move-generation code should be reviewed and tested before claiming that the longest possible capture sequence is always enforced.
+
+## Architecture
+
+The game logic is split into a few focused components:
+
+| Component | Responsibility |
+| --- | --- |
+| `Tauler` | Board state, loading positions, move generation and applying moves |
+| `Fitxa` | Piece type, colour, position and valid moves |
+| `Posicio` | Board coordinates and algebraic-style position notation |
+| `Moviment` | A move represented as a sequence of positions, including capture metadata |
+| `Joc` | Menu, turns, input handling and the main game loop |
+| `GraphicManager` | Drawing sprites and text through the supplied graphics wrapper |
+
+Main source files are under `0. C++ Code/Logic Game/`.
+
+## Current limitations
+
+The following items should not be advertised as finished features yet:
+
+- **Computer opponent:** the menu exposes this mode, but no complete AI move-selection implementation was found.
+- **Replay:** the menu asks for a saved game, but replay loading and playback are not implemented end to end.
+- **End conditions:** the interactive update loop currently returns `false`, and `Joc::finalitza()` is empty, so win/loss detection is not complete.
+- **Rule validation:** multi-capture and flying-king capture edge cases need dedicated tests. The code should be checked against the exact rules intended by the assignment.
+
+## Build setup
+
+The repository includes a Visual Studio solution and project:
+
+```text
+2. Platforms/0. Windows Desktop/MP_Practica.sln
+2. Platforms/0. Windows Desktop/MP_Practica.vcxproj
+```
+
+The project file targets the Visual Studio `v143` toolset and defines Win32 and x64 Debug/Release configurations. It links against SDL2, SDL2_image, SDL2_ttf and libpng; the corresponding bundled dependencies are under `2. Platforms/0. Windows Desktop/extlibs/`.
+
+1. Open `MP_Practica.sln` in Visual Studio with the Desktop development with C++ workload installed.
+2. Select a configuration such as **Debug | x64**.
+3. Build the `Checkers` project.
+4. Run with the working directory configured so the relative `data/...` paths used by `GraphicManager` resolve to the assets in `1. Resources/data/`.
+
+The repository has not been rebuilt as part of this README review. The runtime working directory and copied SDL runtime libraries should be checked on a clean machine before publishing release instructions.
+
+## Repository layout
+
+```text
+0. C++ Code/
+  Logic Game/       Board, piece, move and game-loop implementation
+  Graphic Lib/      Graphics, input, sprite, font and audio wrappers
+1. Resources/
+  data/             Board, piece, GUI and font assets
+2. Platforms/
+  0. Windows Desktop/ Visual Studio solution, project and bundled libraries
+```
+
+## Suggested screenshots
+
+Once the game is launched successfully, add genuine screenshots under `docs/images/`:
+
+- `checkers-gameplay.png` — the full board during a normal two-player game.
+- `checkers-valid-moves.png` — a selected piece with its legal destinations highlighted.
+- `checkers-promotion.png` — a piece being promoted to a crowned piece.
+- `checkers-capture.gif` — a short recording of a capture sequence, if that sequence works correctly.
+
+Avoid using the bundled board texture as a substitute for a screenshot of the running game.
+
+## Context
+
+This project was developed as a collaborative programming assignment. The source comments identify both François Liraud and Jennifer Martínez as contributors to parts of the game logic. Contributions should be described accurately when this repository is used in a portfolio.
