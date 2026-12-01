@@ -31,27 +31,46 @@ void GraphicManager::drawSprite (IMAGE_NAME name, float posX, float posY)
         cout << "Error: no existeix el identificador de image";    
 }
 
+NFont* GraphicManager::getFont(FONT_NAME name)
+{
+    switch (name) {
+        case FONT_GREEN_30:
+            return &m_oFontGreen_30;
+        case FONT_RED_30:
+            return &m_oFontRed_30;
+        case FONT_WHITE_30:
+            return &m_oFontWhite_30;
+        default:
+            cout << "Error: no existeix el identificador de font";
+            return nullptr;
+    }
+}
+
 NFont::Rectf GraphicManager::drawFont (FONT_NAME name,
                                        float posX, float posY,
                                        float size,
                                        const string& msg)
 {
-    switch (name) {
-        case FONT_GREEN_30:
-            return m_oFontGreen_30.draw(posX, posY, NFont::Scale(size), "%s", msg.c_str());
-            break;
-        case FONT_RED_30:
-            return m_oFontRed_30.draw(posX, posY, NFont::Scale(size), "%s", msg.c_str());
-            break;
-        case FONT_WHITE_30:
-            return m_oFontWhite_30.draw(posX, posY, NFont::Scale(size), "%s", msg.c_str());
-            break;
-            
-        default:
-            cout << "Error: no existeix el identificador de font";
-            break;
-    }
-    return NFont::Rectf();
+    NFont* font = getFont(name);
+    if (font == nullptr)
+        return NFont::Rectf();
+    return font->draw(posX, posY, NFont::Scale(size), "%s", msg.c_str());
+}
+
+float GraphicManager::getTextWidth(FONT_NAME name, float size, const string& msg)
+{
+    NFont* font = getFont(name);
+    if (font == nullptr)
+        return 0.0f;
+    return font->getWidth("%s", msg.c_str()) * size;
+}
+
+float GraphicManager::getTextHeight(FONT_NAME name, float size)
+{
+    NFont* font = getFont(name);
+    if (font == nullptr)
+        return 0.0f;
+    return font->getHeight() * size;
 }
 
 string GraphicManager::getImagePath(IMAGE_NAME name){

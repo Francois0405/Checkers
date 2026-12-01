@@ -2,7 +2,9 @@
 
 A university C++ project that models and renders an 8×8 checkers board. The code separates board state, pieces, positions and moves, while a small SDL-based graphics layer handles the interactive window.
 
-> **Project status:** playable two-player functionality is present in the source, but this repository is still a coursework prototype. The computer-opponent and replay options shown in the menu are not complete, and end-of-game detection is unfinished. The build and runtime setup should be revalidated before presenting this as a finished game.
+![Screenshot of the checkers game](./res/game.png)
+
+The graphical game has three menu options: local two-player, play against the computer, and replay the latest saved game. It remains a coursework project, and the rules are a project-specific draughts variant rather than a verified implementation of a named international ruleset.
 
 ## What is implemented
 
@@ -13,6 +15,14 @@ A university C++ project that models and renders an 8×8 checkers board. The cod
 - Move generation, capture-sequence exploration and promotion when a piece reaches the opposite edge.
 - Visual feedback for the currently selected piece and its generated destination squares.
 - A text/terminal entry point alongside the graphical entry point.
+
+## Game modes
+
+- **Two players:** two people take turns on the same board. White moves first.
+- **Against the computer:** the player uses white and the computer uses black. The computer selects moves with a depth-limited search.
+- **Replay:** plays back the most recently saved game, one move per click. New games save their moves to `partida_guardada.txt` beside the executable; replay reads that file.
+
+In a game, click a piece and then one of its highlighted destinations. Press `Esc` to quit. The replay mode uses clicks to advance through the saved moves.
 
 The rules are implemented as a project-specific draughts variant. Full compliance with a named international ruleset has not been verified. In particular, the menu describes a maximum-capture rule, but the move-generation code should be reviewed and tested before claiming that the longest possible capture sequence is always enforced.
 
@@ -31,14 +41,9 @@ The game logic is split into a few focused components:
 
 Main source files are under `0. C++ Code/Logic Game/`.
 
-## Current limitations
+## Rules and limitations
 
-The following items should not be advertised as finished features yet:
-
-- **Computer opponent:** the menu exposes this mode, but no complete AI move-selection implementation was found.
-- **Replay:** the menu asks for a saved game, but replay loading and playback are not implemented end to end.
-- **End conditions:** the interactive update loop currently returns `false`, and `Joc::finalitza()` is empty, so win/loss detection is not complete.
-- **Rule validation:** multi-capture and flying-king capture edge cases need dedicated tests. The code should be checked against the exact rules intended by the assignment.
+The game checks for a player with no legal moves and declares a draw after 80 consecutive moves without a capture or a normal-piece move. Captures are mandatory. The move generator explores capture sequences, but the exact rules for longest captures and flying-king captures have not been independently validated against a published ruleset.
 
 ## Build setup
 
@@ -67,7 +72,7 @@ The project builds with **CMake** (3.21+) and runs from **Visual Studio Code**, 
 ./build-linux.sh --no-run   # build only; --clean wipes build/<preset> first
 ```
 
-**Visual Studio Code**: install the recommended extensions (CMake Tools and C/C++), open the folder, pick the `x86-debug` preset, press `Ctrl+Shift+B` to build and `F5` to debug. The game reads the menu choice from the terminal, so the debug console is the integrated terminal.
+**Visual Studio Code**: install the recommended extensions (CMake Tools and C/C++), open the folder, pick the `x86-debug` preset, press `Ctrl+Shift+B` to build and `F5` to debug. The game menu is displayed in its SDL window.
 
 **Visual Studio**: *File > Open > Folder*, choose a preset in the toolbar and run `Checkers.exe`.
 
@@ -88,17 +93,6 @@ The legacy Visual Studio solution (`2. Platforms/0. Windows Desktop/MP_Practica.
 tests/                Unit tests (ctest)
 CMakeLists.txt, CMakePresets.json, vcpkg.json, build.ps1, check_setup.ps1
 ```
-
-## Suggested screenshots
-
-Once the game is launched successfully, add genuine screenshots under `docs/images/`:
-
-- `checkers-gameplay.png` — the full board during a normal two-player game.
-- `checkers-valid-moves.png` — a selected piece with its legal destinations highlighted.
-- `checkers-promotion.png` — a piece being promoted to a crowned piece.
-- `checkers-capture.gif` — a short recording of a capture sequence, if that sequence works correctly.
-
-Avoid using the bundled board texture as a substitute for a screenshot of the running game.
 
 ## Context
 

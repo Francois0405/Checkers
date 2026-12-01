@@ -61,35 +61,7 @@ int main(int argc, const char* argv[])
     //Mostrem la finestra grafica
     pantalla.show();
 
-    string nomFitxerMoviments = "N/A";
     Joc joc;
-    ModeJoc mode = joc.menu(nomFitxerMoviments);
-
-    string modeString;
-    switch (mode)
-    {
-    case 0:
-        modeString = "NORMAL";
-        break;
-    case 1:
-        modeString = "REPLAY";
-        break;
-    case 2:
-        modeString = "ORDINADOR";
-        break;
-    case 3:
-        modeString = "NONE";
-        break;
-    default:
-        throw runtime_error("[ERROR] UNKNOWN MODE");
-        break;
-    }
-
-    cout << "[DEBUG] MODE: " << modeString << endl;
-    cout << "[DEBUG] FitxerMov: " << nomFitxerMoviments << endl;
-    // PAS 1. INICIALITZEM EL JOC
-    // Ruta relativa al directori de treball ("1. Resources"), on hi ha data/
-    joc.inicialitza(mode, "data/Games/tauler_inicial.txt", nomFitxerMoviments);
     bool final = false;
 
     do
@@ -100,14 +72,14 @@ int main(int argc, const char* argv[])
         bool mouseStatus = Mouse_getBtnLeft();
         int mousePosX = Mouse_getX();
         int mousePosY = Mouse_getY();
-        
-        // PAS 2. ACTUALITZEM SI NO S'HA ACABAT I RETORNA EL BOOL (GUANYAT)
+
+        // Actualitza el menu, les normes o el joc actiu
         final = joc.actualitza(mousePosX, mousePosY, mouseStatus);
 
         // Actualitza la pantalla
         pantalla.update();
-    } while (!Keyboard_GetKeyTrg(KEYBOARD_ESCAPE) && !final);
-        // Sortim del bucle si pressionem ESC o quan s'acaba
+    } while (!Keyboard_GetKeyTrg(KEYBOARD_ESCAPE) && !pantalla.isExit() && !final);
+        // Sortim del bucle si pressionem ESC, tanquem la finestra o acaba el joc
 
     if (final)
     {
@@ -116,11 +88,7 @@ int main(int argc, const char* argv[])
         cout << "[DEBUG] JOC FINALITZAT" << endl;
     }
     else
-        cout << "[DEBUG] ESC pressionat" << endl;
-    cout << "Premeu Intro per sortir..." << flush;
-    cin.clear();
-    cin.ignore(10000, 0x0A);
-    cin.get();
+        cout << "[DEBUG] Sortint del joc" << endl;
     //Instruccio necesaria per alliberar els recursos de la llibreria 
     SDL_Quit();
     return 0;

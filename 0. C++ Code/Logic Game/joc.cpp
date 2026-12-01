@@ -23,126 +23,206 @@ static const int FRAMES_ESPERA_ORDINADOR = 30;
 // Taules: jugades (de tots dos jugadors) seguides sense captures ni moviment de fitxes normals
 static const int MAX_JUGADES_SENSE_PROGRES = 80;
 
-// --- Auxiliars portables (abans es feia servir system("CLS") / system("pause"), nomes Windows) ---
-static void netejaConsola()
+// --- Auxiliars de dibuix per al menu i les normes ---
+namespace
 {
-#ifdef _WIN32
-    system("CLS");
-#else
-    cout << "\033[2J\033[H" << flush;
-#endif
+struct RectBtn
+{
+    int x;
+    int y;
+    int w;
+    int h;
+
+    bool conte(int px, int py) const
+    {
+        return px >= x && px < x + w && py >= y && py < y + h;
+    }
+};
+
+} // namespace
+
+int Joc::comptaMovimentsReplay(const string& nomFitxer) const
+{
+    ifstream fitxer(nomFitxer);
+    if (!fitxer.is_open())
+        return 0;
+    int comptador = 0;
+    string linia;
+    while (getline(fitxer, linia))
+    {
+        istringstream ss(linia);
+        string a, b;
+        if (ss >> a >> b)
+            ++comptador;
+    }
+    return comptador;
 }
 
-static void esperaIntro()
+void Joc::dibuixaMenu(int mousePosX, int mousePosY, bool clic)
 {
-    cout << "Premeu Intro per continuar..." << flush;
-    cin.clear();
-    cin.ignore(10000, '\n'); // descarta el salt de linia pendent
-    cin.get();
+    GraphicManager* gm = GraphicManager::getInstance();
+    SDL_Renderer* renderer = g_Video.renderer;
+    SDL_SetRenderDrawColor(renderer, 32, 32, 32, 255);
+    SDL_RenderClear(renderer);
+
+    gm->drawFont(FONT_WHITE_30, 95.0f, 150.0f, 1.0f, "Joc de dames");
+    SDL_SetRenderDrawColor(renderer, 115, 115, 115, 255);
+    SDL_RenderDrawLine(renderer, 95, 205, 655, 205);
+
+    struct OpcioMenu
+    {
+        ModeJoc mode;
+        RectBtn rect;
+        string titol;
+    };
+
+    const OpcioMenu opcions[3] = {
+        { MODE_JOC_NORMAL, { 95, 270, 560, 55 },
+          "1. Jugar contra un adversari" },
+        { MODE_JOC_REPLAY, { 95, 345, 560, 55 },
+          "2. Veure l'ultima partida" },
+        { MODE_JOC_ORDINADOR, { 95, 420, 560, 55 },
+          "3. Jugar contra l'ordinador" }
+    };
+
+    for (const OpcioMenu& op : opcions)
+    {
+        bool hover = op.rect.conte(mousePosX, mousePosY);
+        gm->drawFont(FONT_WHITE_30, 110.0f, (float)op.rect.y + 12.0f, 0.78f,
+                     string(hover ? ">  " : "   ") + op.titol);
+        if (clic && hover)
+        {
+            m_mode = op.mode;
+            if (m_mode == MODE_JOC_REPLAY)
+            {
+                m_fitxerReplay = FITXER_PARTIDA_PER_DEFECTE;
+                m_numMovimentsReplay = comptaMovimentsReplay(m_fitxerReplay);
+            }
+            m_estat = ESTAT_NORMES;
+            return;
+        }
+    }
+
+    SDL_SetRenderDrawColor(renderer, 115, 115, 115, 255);
+    SDL_RenderDrawLine(renderer, 95, 510, 655, 510);
+    gm->drawFont(FONT_WHITE_30, 95.0f, 535.0f, 0.58f, "Fes clic en una opcio per triar.");
+    gm->drawFont(FONT_WHITE_30, 95.0f, 575.0f, 0.58f, "Esc: sortir");
 }
 
-ModeJoc Joc::menu(string& nomFitxerMoviments)
+void Joc::dibuixaNormes(int mousePosX, int mousePosY, bool clic)
 {
-	cout << "    ___             ______      ______                          " << endl
-		<< "   |_  |            |  _  \\     |  _  \\                         " << endl
-		<< "     | | ___   ___  | | | |___  | | | |__ _ _ __ ___   ___  ___ " << endl
-		<< "     | |/ _ \\ / __| | | | / _ \\ | | | / _` | '_ ` _ \\ / _ \\/ __|" << endl
-		<< "/ \\__/ / (_) | (__  | |/ /  __/ | |/ / (_| | | | | | |  __/\\__ \\ " << endl
-		<< " \\____/ \\___/ \\___| |___/ \\___| |___/ \\__,_|_| |_| |_|\\___||___/" << endl << endl;
+    GraphicManager* gm = GraphicManager::getInstance();
+    SDL_Renderer* renderer = g_Video.renderer;
+    SDL_SetRenderDrawColor(renderer, 32, 32, 32, 255);
+    SDL_RenderClear(renderer);
 
-	cout << endl << "==============================================================" << endl << endl;
-	cout << "1. Jugar contra un adversari" << endl
-		<< "2. Visualitzar una partida (Replay)" << endl
-		<< "3. Jugar contra un ordinador (tu portes les blanques)" << endl;
+    const bool esReplay = (m_mode == MODE_JOC_REPLAY);
+    gm->drawFont(FONT_WHITE_30, 95.0f, 55.0f, 0.95f,
+                 esReplay ? "Instruccions: replay" : "Instruccions");
 
-	int opcio = 0;
-	bool valida = false;
-	while (!valida)
-	{
-		cout << endl << "Trieu una opcio: ";
-		if (cin >> opcio && opcio >= 1 && opcio <= 3)
-			valida = true;
-		else
-		{
-			if (cin.eof())
-				throw runtime_error("[ERROR] ENTRADA TANCADA");
-			cin.clear();
-			cin.ignore(10000, '\n');
-			cout << "ERROR: Trieu una opcio valida (1-3)." << endl;
-		}
-	}
+    string subtitolMode = "Mode: 2 jugadors (adversari local)";
+    if (m_mode == MODE_JOC_ORDINADOR)
+        subtitolMode = "Mode: Contra l'ordinador (tu portes les blanques)";
+    else if (esReplay)
+        subtitolMode = "Mode: Reproduccio d'una partida desada";
+    gm->drawFont(FONT_WHITE_30, 95.0f, 100.0f, 0.58f, subtitolMode);
+    SDL_SetRenderDrawColor(renderer, 115, 115, 115, 255);
+    SDL_RenderDrawLine(renderer, 95, 135, 655, 135);
 
-	ModeJoc mode = MODE_JOC_NORMAL;
-	if (opcio == 2) mode = MODE_JOC_REPLAY;
-	else if (opcio == 3) mode = MODE_JOC_ORDINADOR;
+    int y = 165;
+    auto dibuixaBloc = [&](const string& titol, const vector<string>& linies)
+    {
+        gm->drawFont(FONT_WHITE_30, 95.0f, (float)y, 0.62f, titol);
+        y += 27;
+        for (const string& linia : linies)
+        {
+            gm->drawFont(FONT_WHITE_30, 115.0f, (float)y, 0.52f, linia);
+            y += 23;
+        }
+        y += 12;
+    };
+    if (!esReplay)
+    {
+        vector<string> liniesTorns = {
+            "Blanques (O) comencen, despres negres (X)."
+        };
+        if (m_mode == MODE_JOC_ORDINADOR)
+            liniesTorns.push_back("Tu jugues amb les blanques; l'ordinador amb les negres.");
 
-	netejaConsola();
-	if (mode == MODE_JOC_NORMAL || mode == MODE_JOC_ORDINADOR)
-	{
-		cout << "=== COM JUGAR A LES DAMES ===" << endl << endl;
-		cout << "1. TORNS:" << endl;
-		cout << "   - Blanques (O) comencen, despres negres (X)." << endl;
-		if (mode == MODE_JOC_ORDINADOR)
-			cout << "   - Tu jugues amb les blanques; l'ordinador juga amb les negres." << endl;
-		cout << endl;
+        dibuixaBloc("Torns", liniesTorns);
+        dibuixaBloc("Moviments", {
+            "Fitxes normals: diagonal endavant (nomes capturen endavant).",
+            "Dames: qualsevol diagonal i distancia.",
+            "Les caselles verdes indiquen les destinacions possibles."
+        });
+        dibuixaBloc("Captures", {
+            "Si pots capturar, has de fer-ho. Completa tota la sequencia",
+            "i tria una de les captures que mengi mes fitxes."
+        });
+        dibuixaBloc("Final", {
+            "Arriba al final del tauler per convertir-te en dama.",
+            "Guanyes menjant totes les fitxes rivals o bloquejant-les.",
+            "Taules despres de " + to_string(MAX_JUGADES_SENSE_PROGRES) + " jugades sense captures",
+            "ni moviments de fitxes normals."
+        });
+        dibuixaBloc("Controls", {
+            "Clic: selecciona i mou.   Esc: surt del joc.",
+            string("La partida es desa a ") + FITXER_PARTIDA_PER_DEFECTE + "."
+        });
+    }
+    else
+    {
+        dibuixaBloc("Partida desada", {
+            string("Arxiu carregat: ") + m_fitxerReplay,
+            "Contindra els moviments de l'ultima partida jugada."
+        });
+        if (m_numMovimentsReplay > 0)
+            gm->drawFont(FONT_WHITE_30, 115.0f, (float)(y - 8), 0.52f,
+                         "Estat: llesta (" + to_string(m_numMovimentsReplay) + " moviments)");
+        else
+            gm->drawFont(FONT_WHITE_30, 115.0f, (float)(y - 8), 0.52f,
+                         "Estat: fitxer buit o no trobat");
+        y += 28;
 
-		cout << "2. MOVIMENTS:" << endl;
-		cout << "   - Fitxes normals: Diagonal endavant (tambe capturen nomes endavant)." << endl;
-		cout << "   - Dames (D/R): Qualsevol diagonal pot saltar varies caselles." << endl;
-		cout << "   - Caselles verdes: Moviments possibles." << endl << endl;
+        dibuixaBloc("Reproduccio", {
+            "Cada clic avancara un moviment de la partida.",
+            "Les fitxes es mouran automaticament seguint l'ordre."
+        });
+        dibuixaBloc("Controls", {
+            "Clic: avancar al seguent moviment.",
+            "Esc: sortir del mode replay."
+        });
+    }
 
-		cout << "3. CAPTURES OBLIGATORIES:" << endl;
-		cout << "   - Has de menjar si pots; nomes es poden triar les captures valides." << endl;
-		cout << "   - Cal fer el salt complet, i la captura que mengi MES fitxes." << endl << endl;
+    SDL_SetRenderDrawColor(renderer, 115, 115, 115, 255);
+    SDL_RenderDrawLine(renderer, 95, 675, 655, 675);
 
-		cout << "4. DAMES:" << endl;
-		cout << "   - Arriba al final del tauler per convertir-te en dama." << endl << endl;
+    const RectBtn btnTornar{ 95, 700, 160, 55 };
+    const RectBtn btnAcceptar{ 285, 700, 370, 55 };
+    bool hoverTornar = btnTornar.conte(mousePosX, mousePosY);
+    bool hoverAcceptar = btnAcceptar.conte(mousePosX, mousePosY);
 
-		cout << "5. VICTORIA:" << endl;
-		cout << "   - Menja totes les fitxes rivals o bloqueja-les." << endl;
-		cout << "   - Taules si passen " << MAX_JUGADES_SENSE_PROGRES << " jugades sense captures ni moviments de fitxes normals." << endl << endl;
+    gm->drawFont(FONT_WHITE_30, 110.0f, 715.0f, 0.62f,
+                 string(hoverTornar ? ">  " : "   ") + "Tornar");
+    gm->drawFont(FONT_WHITE_30, 300.0f, 715.0f, 0.62f,
+                 string(hoverAcceptar ? ">  " : "   ") +
+                 (esReplay ? "Comencar replay" : "Comencar partida"));
 
-		cout << "CONTROLS:" << endl;
-		cout << "   - [CLIC]: Selecciona i mou." << endl;
-		cout << "   - [ESC]: Surt del joc." << endl;
-		cout << "   - La partida es desa a '" << FITXER_PARTIDA_PER_DEFECTE << "' (per al mode replay)." << endl << endl;
-
-		cout << "Que comenci el joc!" << endl;
-		esperaIntro();
-		netejaConsola();
-	}
-	else if (mode == MODE_JOC_REPLAY)
-	{
-		cout << "=== MODO REPLAY DE DAMES ===" << endl << endl;
-		cout << "Aquest mode reprodueix una partida guardada anteriorment." << endl;
-		cout << "Cada clic avancara un moviment de la partida." << endl << endl;
-
-		cout << "COM FUNCIONA:" << endl;
-		cout << "1. CARREGA LA PARTIDA:" << endl;
-		cout << "   - Introdueix el nom o ruta de l'arxiu guardat (p. ex. " << FITXER_PARTIDA_PER_DEFECTE << ")." << endl;
-		cout << "   - El sistema llegira els moviments i els mostrara pas a pas." << endl << endl;
-
-		cout << "2. REPRODUCCIO:" << endl;
-		cout << "   - Fes clic per veure cada moviment consecutiu." << endl;
-		cout << "   - Les fitxes es mouran automaticament segons la partida original." << endl;
-
-		cout << "3. CONTROLS:" << endl;
-		cout << "   - [CLIC]: Avancar al seguent moviment." << endl;
-		cout << "   - [ESC]: Sortir del mode replay." << endl << endl;
-
-		cout << "Introdueix el nom o ruta de l'arxiu que vols reproduir:" << endl;
-		cout << "> ";
-		cin >> nomFitxerMoviments;
-		esperaIntro();
-		netejaConsola();
-	}
-
-	return mode;
+    bool enterPremut = Keyboard_GetKeyTrg(KEYBOARD_RETURN) || Keyboard_GetKeyTrg(KEYBOARD_KEYPAD_ENTER);
+    if (enterPremut || (clic && hoverAcceptar))
+    {
+        inicialitza(m_mode, "data/Games/tauler_inicial.txt", m_fitxerReplay);
+    }
+    else if (clic && hoverTornar)
+    {
+        m_estat = ESTAT_MENU;
+    }
 }
 
 void Joc::inicialitza(ModeJoc mode, const string& nomFitxerTauler, const string& nomFitxerMoviments)
 {
 	srand((unsigned)time(nullptr));
+	m_estat = ESTAT_JUGANT;
 	m_mode = mode;
 	m_acabat = false;
 	m_missatgeFinal.clear();
@@ -150,6 +230,8 @@ void Joc::inicialitza(ModeJoc mode, const string& nomFitxerTauler, const string&
 	m_fitxaSeleccionada = false;
 	m_jugadesSenseProgres = 0;
 	m_esperaOrdinador = 0;
+	while (!m_cuaReplay.empty())
+		m_cuaReplay.pop();
 
 	m_tauler.inicialitza(nomFitxerTauler);
 	m_tauler.actualitzaMovimentsValids();
@@ -386,6 +468,17 @@ bool Joc::actualitza(int mousePosX, int mousePosY, bool mouseStatus)
 	bool clic = mouseStatus && !m_clicAnterior;
 	m_clicAnterior = mouseStatus;
 
+	if (m_estat == ESTAT_MENU)
+	{
+		dibuixaMenu(mousePosX, mousePosY, clic);
+		return false;
+	}
+	if (m_estat == ESTAT_NORMES)
+	{
+		dibuixaNormes(mousePosX, mousePosY, clic);
+		return false;
+	}
+
 	// Important Primer mostrar el fons sino el fons tapara tauler.
 	GraphicManager::getInstance()->drawSprite(GRAFIC_FONS, 0, 0);
 	GraphicManager::getInstance()->drawSprite(GRAFIC_TAULER, POS_X_TAULER, POS_Y_TAULER);
@@ -401,10 +494,10 @@ bool Joc::actualitza(int mousePosX, int mousePosY, bool mouseStatus)
 
 	// Indicador torn / estat
 	string torn;
-	if (m_mode == MODE_JOC_REPLAY)
-		torn = (m_cuaReplay.empty() ? "Replay: final de la partida" : "Replay: clic per avancar");
-	else if (m_acabat)
+	if (m_acabat && !m_missatgeFinal.empty())
 		torn = m_missatgeFinal + " (ESC per sortir)";
+	else if (m_mode == MODE_JOC_REPLAY)
+		torn = (m_cuaReplay.empty() ? "Replay: final de la partida" : "Replay: clic per avancar");
 	else if (m_mode == MODE_JOC_ORDINADOR && m_tornActual == COLOR_NEGRE)
 		torn = "Torn: ORDINADOR pensant...";
 	else

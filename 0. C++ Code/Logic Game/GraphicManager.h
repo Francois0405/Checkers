@@ -45,6 +45,8 @@ public:
     NFont::Rectf drawFont(FONT_NAME name, float posX,
         float posY, float size,
         const string& msg);
+    float getTextWidth(FONT_NAME name, float size, const string& msg);
+    float getTextHeight(FONT_NAME name, float size);
 
     static GraphicManager* getInstance()
     {
@@ -68,6 +70,7 @@ private:
     NFont   m_oFontGreen_30;
 
 private:
+    NFont* getFont(FONT_NAME name);
     string getImagePath(IMAGE_NAME);
     string getFontPath(FONT_NAME);
 };
