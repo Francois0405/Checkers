@@ -17,8 +17,9 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 #   bundled : llibreries x86 incloses al repositori (2. Platforms/.../extlibs)
 #   vcpkg   : vcpkg les descarrega i compila segons vcpkg.json (x86/x64/ARM64)
 # -----------------------------------------------------------------------------
-set(CHECKERS_DEPS "bundled" CACHE STRING "Origen de les dependencies: bundled o vcpkg")
-set_property(CACHE CHECKERS_DEPS PROPERTY STRINGS bundled vcpkg)
+#   system  : Linux/macOS, llibreries del sistema (apt, dnf, pacman, brew...) via pkg-config
+set(CHECKERS_DEPS "bundled" CACHE STRING "Origen de les dependencies: bundled, vcpkg o system")
+set_property(CACHE CHECKERS_DEPS PROPERTY STRINGS bundled vcpkg system)
 
 set(CHECKERS_WIN_DIR "${CMAKE_CURRENT_SOURCE_DIR}/2. Platforms/0. Windows Desktop")
 set(CHECKERS_EXTRA_RUNTIME_DLLS "")
@@ -34,6 +35,15 @@ if(CHECKERS_DEPS STREQUAL "vcpkg")
         $<IF:$<TARGET_EXISTS:SDL2_image::SDL2_image>,SDL2_image::SDL2_image,SDL2_image::SDL2_image-static>
         $<IF:$<TARGET_EXISTS:SDL2_ttf::SDL2_ttf>,SDL2_ttf::SDL2_ttf,SDL2_ttf::SDL2_ttf-static>
         PNG::PNG)
+
+elseif(CHECKERS_DEPS STREQUAL "system")
+    find_package(PkgConfig REQUIRED)
+    pkg_check_modules(SDL2       REQUIRED IMPORTED_TARGET sdl2)
+    pkg_check_modules(SDL2_IMAGE REQUIRED IMPORTED_TARGET SDL2_image)
+    pkg_check_modules(SDL2_TTF   REQUIRED IMPORTED_TARGET SDL2_ttf)
+    pkg_check_modules(LIBPNG     REQUIRED IMPORTED_TARGET libpng)
+
+    set(CHECKERS_SDL_LIBS PkgConfig::SDL2 PkgConfig::SDL2_IMAGE PkgConfig::SDL2_TTF PkgConfig::LIBPNG)
 
 elseif(CHECKERS_DEPS STREQUAL "bundled")
     if(NOT WIN32 OR NOT CMAKE_SIZEOF_VOID_P EQUAL 4)
@@ -68,7 +78,7 @@ elseif(CHECKERS_DEPS STREQUAL "bundled")
     # DLLs que carreguen SDL2_image/SDL2_ttf indirectament
     set(CHECKERS_EXTRA_RUNTIME_DLLS "${_bin}/zlib1.dll" "${_bin}/libfreetype-6.dll")
 else()
-    message(FATAL_ERROR "CHECKERS_DEPS ha de ser 'bundled' o 'vcpkg' (valor actual: '${CHECKERS_DEPS}')")
+    message(FATAL_ERROR "CHECKERS_DEPS ha de ser 'bundled', 'vcpkg' o 'system' (valor actual: '${CHECKERS_DEPS}')")
 endif()
 
 # -----------------------------------------------------------------------------
@@ -136,4 +146,14 @@ if(BUILD_TESTING)
     target_link_libraries(test_tauler PRIVATE checkers_core)
     checkers_deploy(test_tauler)
     add_test(NAME tauler COMMAND test_tauler WORKING_DIRECTORY $<TARGET_FILE_DIR:test_tauler>)
+
+    add_executable(test_regles tests/test_regles.cpp)
+    target_link_libraries(test_regles PRIVATE checkers_core)
+    checkers_deploy(test_regles)
+    add_test(NAME regles COMMAND test_regles WORKING_DIRECTORY $<TARGET_FILE_DIR:test_regles>)
+
+    add_executable(test_ordinador tests/test_ordinador.cpp)
+    target_link_libraries(test_ordinador PRIVATE checkers_core)
+    checkers_deploy(test_ordinador)
+    add_test(NAME ordinador COMMAND test_ordinador WORKING_DIRECTORY $<TARGET_FILE_DIR:test_ordinador>)
 endif()

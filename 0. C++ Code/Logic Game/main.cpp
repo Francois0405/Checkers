@@ -17,13 +17,13 @@
 #include <direct.h>     /* _chdir */
 #define CHECKERS_CHDIR _chdir
 
-#elif __APPLE__
+#else
 //Llibreria grafica
 #include "../Graphic Lib/libreria.h"
 #include "../Graphic Lib/NFont/NFont.h"
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wdocumentation"
-#include <SDL2/SDL.h>
+#include <SDL.h>
 #pragma clang diagnostic pop
 #include <unistd.h>     /* chdir */
 #define CHECKERS_CHDIR chdir
@@ -117,7 +117,10 @@ int main(int argc, const char* argv[])
     }
     else
         cout << "[DEBUG] ESC pressionat" << endl;
-    system("pause");
+    cout << "Premeu Intro per sortir..." << flush;
+    cin.clear();
+    cin.ignore(10000, 0x0A);
+    cin.get();
     //Instruccio necesaria per alliberar els recursos de la llibreria 
     SDL_Quit();
     return 0;

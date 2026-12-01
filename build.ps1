@@ -1,14 +1,15 @@
 <#
 .SYNOPSIS
-    Configura, compila, prova i executa Checkers des de la terminal (sense obrir cap IDE).
+    Windows: configura, compila, (opcionalment prova) i executa Checkers des de la terminal.
+    Linux: build-linux.sh | macOS: build-macos.sh
 
 .DESCRIPTION
     Carrega automaticament l'entorn de Visual Studio (compilador cl, CMake i Ninja)
     i despres fa servir els presets de CMakePresets.json.
 
 .EXAMPLE
-    .\build.ps1                         # configura i compila x86-debug
-    .\build.ps1 -Test                   # compila i executa els tests
+    .\build.ps1                         # configura, compila x86-debug i executa el joc
+    .\build.ps1 -Test                   # executa tests i inicia el joc
     .\build.ps1 -Run                    # compila i executa el joc
     .\build.ps1 -Preset x86-release
     .\build.ps1 -Preset x64-vcpkg-debug # x64 amb dependencies de vcpkg
@@ -19,7 +20,7 @@ param(
     [ValidateSet('x86-debug', 'x86-release', 'x64-vcpkg-debug', 'x64-vcpkg-release')]
     [string]$Preset = 'x86-debug',
     [switch]$Test,
-    [switch]$Run,
+    [switch]$NoRun,
     [switch]$Clean
 )
 
@@ -84,7 +85,7 @@ try {
     $exe = Join-Path $root "build\$Preset\bin\Checkers.exe"
     Write-Host "`nExecutable: $exe" -ForegroundColor Green
 
-    if ($Run) {
+    if (-not $NoRun) {
         Write-Host "`n=== Executant Checkers ===" -ForegroundColor Cyan
         & $exe
         Write-Host "Checkers ha acabat amb codi $LASTEXITCODE."

@@ -13,7 +13,6 @@ CuaMoviment::~CuaMoviment()
 	m_front = nullptr;
 	m_back = nullptr;
 	m_size = 0;
-	cout << "[DEBUG] ~CuaMoviment()" << endl;
 
 }
 
@@ -24,12 +23,10 @@ void CuaMoviment::push(Moviment moviment)
 	if (empty()) { //si la cua esta buida, nouNode es el primer i el ultim
 		m_front = nouNode;
 		m_back = nouNode;
-		cout << "[DEBUG] push() correcte a empty" << endl;
 	}
 	else { //si no esta buida, ho afegim al final de la cua
 		m_back->setNext(nouNode); 
 		m_back = nouNode;
-		cout << "[DEBUG] push() correcte a existent" << endl;
 	}
 	m_size++;
 }
@@ -46,7 +43,6 @@ void CuaMoviment::pop()
 		{
 			m_back = nullptr;
 		}
-		cout << "[DEBUG] pop() correcte" << endl;
 		m_size--;
 	}
 	else

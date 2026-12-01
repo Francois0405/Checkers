@@ -6,8 +6,8 @@
 
 #if defined(WIN32) || defined(_WIN32) || defined(__WIN32__) || defined(__NT__) || defined  (_WIN64)
 #include <png.h>
-#elif __APPLE__
-#include <libpng/png.h>
+#else
+#include <png.h>
 #endif
 
 

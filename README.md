@@ -58,6 +58,15 @@ The project builds with **CMake** (3.21+) and runs from **Visual Studio Code**, 
 .\check_setup.ps1                     # diagnose missing tools or files
 ```
 
+**Linux / macOS** (one script per OS; each configures, builds and then launches the game; it needs CMake, Ninja, pkg-config and SDL2, SDL2_image, SDL2_ttf and libpng, and prints the install command if something is missing; the macOS script installs them with Homebrew):
+
+```sh
+./build-linux.sh            # or ./build-macos.sh   (debug)
+./build-linux.sh release    # release build
+./build-linux.sh --test     # run ctest before launching
+./build-linux.sh --no-run   # build only; --clean wipes build/<preset> first
+```
+
 **Visual Studio Code**: install the recommended extensions (CMake Tools and C/C++), open the folder, pick the `x86-debug` preset, press `Ctrl+Shift+B` to build and `F5` to debug. The game reads the menu choice from the terminal, so the debug console is the integrated terminal.
 
 **Visual Studio**: *File > Open > Folder*, choose a preset in the toolbar and run `Checkers.exe`.

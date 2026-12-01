@@ -1,10 +1,10 @@
 #pragma once
 /**
-* FITXER tauler.h
+* FITXER tauler.hpp
 * AUTOR Jennifer Martinez | Francois Liraud
 * DATA 10/04/2025
-* VERSIO 1.0
-* Aquest fitxer conte les funcions de la classe Tauler.h
+* VERSIO 2.0
+* Classe Tauler: tauler de dames, moviments valids i execucio de moviments.
 */
 
 #include "posicio.hpp"
@@ -22,20 +22,12 @@ using namespace std;
 
 /*
 * CLASS Tauler
-* Classe que gestiona el tauler de dames, es la entitat mes gran del projecte.
-*  
-* Els seu atribut es una matriu (tauler) de caselles tipus Fitxa ja que aquestes poden ser
-* d'un color, d'un altre o "EMPTY".
-* 
-* Els seus metodes son: 
-* un constructor per defecte (inicialitza tot a empty).
-* una funcio que inicialitza el tauler amb les dades d'un fitxer.
-* una funcio que actualitza els moviments valids de totes les peces del joc i les guarda
-*	en un array de moviments valids de tipus moviment a l'objecte fitxa.
-* un getter per retornar aquest array de moviments valids d'una fitxa.
-* una funcio per moure una peca, primerament comprova si el desti es un moviment valid,
-*	si no ho aconsegueix retorna false, y fa l'accio de matar peces contraries en el moviment.
-* una funcio per generar un string amb l’estat actual del tauler de joc
+* Matriu 8x8 de Fitxa. Regles implementades (dames espanyoles / catalanes):
+*  - Les fitxes normals mouen i capturen NOMES endavant, en diagonal.
+*  - Les dames (D/R) mouen i capturen en qualsevol diagonal, a qualsevol distancia.
+*  - La captura es obligatoria i s'ha de fer la cadena completa (no es pot parar a mig salt).
+*  - Si hi ha varies captures possibles, s'ha d'escollir la que menja MES fitxes.
+*  - Una mateixa fitxa rival no es pot capturar dues vegades en la mateixa jugada.
 */
 
 class Tauler
@@ -44,9 +36,16 @@ public:
 	Tauler();
 	void inicialitza(const string& nomFitxer);
 
+	// Recalcula els moviments valids de totes les fitxes (aplicant captura obligatoria i maxima)
 	void actualitzaMovimentsValids();
 	void getPosicionsPossibles(const Posicio& origen, vector<Posicio>& posicionsPossibles);
+
+	// Mou la fitxa d'origen a desti si es un moviment valid. Retorna false si no ho es.
 	bool mouFitxa(const Posicio& origen, const Posicio& desti);
+	// Executa un moviment concret (sense validar-lo): elimina les fitxes saltades, mou i corona.
+	// Retorna false si l'origen no te cap fitxa.
+	bool executaMoviment(const Moviment& moviment);
+
 	string toString() const;
 	void visualitza() const;
 
@@ -55,16 +54,19 @@ public:
 	bool esMovimentDeCaptura(const Posicio& origen, const Posicio& desti) const;
 	void bufaFitxa(const Posicio& pos);
 
+	// Tots els moviments valids d'un color (cal haver cridat actualitzaMovimentsValids)
+	vector<Moviment> getMovimentsColor(ColorFitxa color) const;
+	int comptaFitxes(ColorFitxa color) const;
 
 private:
 	Fitxa m_tauler[N_FILES][N_COLUMNES];
 	// Auxiliars
 	bool esDinsTauler(int fila, int col) const;
-	void getCapturesDama(const Fitxa& fitxa, const Moviment& movActual, vector<Moviment>& pendents);
+	bool casellaLliure(int fila, int col, const Posicio& origen) const;
+	void cercaCaptures(const Fitxa& fitxa, const Posicio& origen, const Posicio& pos,
+		const Moviment& actual, bool capturades[N_FILES][N_COLUMNES], vector<Moviment>& resultats) const;
 	void calculaMovimentsFitxa(int fila, int col);
-	void getCapturesDisponibles(const Fitxa& fitxa, const Moviment& movActual,
-		vector<Moviment>& pendents);
-
+	void filtraCapturaMaxima(ColorFitxa color);
 };
 
 #endif

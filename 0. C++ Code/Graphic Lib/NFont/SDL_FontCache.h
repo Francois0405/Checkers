@@ -38,9 +38,9 @@ THE SOFTWARE.
 #if defined(WIN32) || defined(_WIN32) || defined(__WIN32__) || defined(__NT__) || defined  (_WIN64)
 #include <SDL.h>
 #include <SDL_ttf.h>
-#elif __APPLE__
-#include <SDL2/SDL.h>
-#include "SDL2_ttf/SDL_ttf.h"
+#else
+#include <SDL.h>
+#include "SDL_ttf.h"
 #endif
 
 
