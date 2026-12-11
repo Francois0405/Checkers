@@ -19,7 +19,7 @@ The graphical game has three menu options: local two-player, play against the co
 ## Game modes
 
 - **Two players:** two people take turns on the same board. White moves first.
-- **Against the computer:** the player uses white and the computer uses black. The computer selects moves with a depth-limited search.
+- **Against the computer:** The player controls white and the computer controls black. The AI selects moves using Negamax search with Alpha-Beta pruning.
 - **Replay:** plays back the most recently saved game, one move per click. New games save their moves to `partida_guardada.txt` beside the executable; replay reads that file.
 
 In a game, click a piece and then one of its highlighted destinations. Press `Esc` to quit. The replay mode uses clicks to advance through the saved moves.
